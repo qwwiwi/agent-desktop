@@ -1,0 +1,10 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# Runs as root on every container start, before the desktop. Root opens nothing in the home folder:
+# the client may have put a link or a pipe there. All the work is done by the desktop user, and a
+# failure of it must not stop the desktop. -I: no Python code is taken from the home folder.
+set -uo pipefail
+
+s6-setuidgid abc /usr/bin/python3 -I /usr/local/lib/desk/desk_home.py ||
+  echo "[desk-home] ERROR: not finished, the rest of the home folder stays as it is"
+exit 0

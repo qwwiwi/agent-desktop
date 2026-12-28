@@ -1,0 +1,66 @@
+
+/* ---- Desk overrides, appended to the MacTahoe-Light GTK 3 theme at build time ---- */
+
+/* The theme paints the panel white on white: use dark text and icons instead. */
+.xfce4-panel.background,
+.xfce4-panel.background label,
+.xfce4-panel.background image,
+.xfce4-panel.background button,
+.xfce4-panel.background button.flat,
+.xfce4-panel.background button:hover,
+.xfce4-panel.background button:active,
+.xfce4-panel.background button:checked,
+.xfce4-panel.background menubar,
+.xfce4-panel.background menubar > menuitem,
+.xfce4-panel.background menubar > menuitem:hover,
+.xfce4-panel.background menubar > menuitem > label {
+  color: #0a0a0a;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+
+/* Popup menus hang under the panel in CSS: let their own colours win. */
+.xfce4-panel.background menu label,
+.xfce4-panel.background menu image {
+  color: inherit;
+}
+
+.xfce4-panel.background,
+.xfce4-panel.background button {
+  font-weight: 500;
+}
+
+.xfce4-panel.background button:hover,
+.xfce4-panel.background menubar > menuitem:hover {
+  background-color: rgba(10, 10, 10, 0.08);
+}
+
+.xfce4-panel.background button:active,
+.xfce4-panel.background button:checked {
+  background-color: rgba(10, 10, 10, 0.14);
+}
+
+.xfce4-panel.background menubar > menuitem {
+  padding: 0 8px;
+  border-radius: 6px;
+}
+
+/*
+ * The name of the active program is bold, as in macOS; its menu is not. The plugin has a setting
+ * for this (bold-application-name), but on the running desktop it changes nothing. The weight is
+ * put on the text itself: a menu that hangs under the name would inherit it from the item.
+ */
+.xfce4-panel.background menubar > menuitem:first-child > label,
+.xfce4-panel.background menubar > menuitem:first-child > box > label {
+  font-weight: 700;
+}
+
+.xfce4-panel.background #clock-button {
+  padding: 0 6px;
+}
+
+/* Desktop labels are off by default; keep them readable on the light wallpaper. */
+XfdesktopIconView.view {
+  color: #0a0a0a;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.9);
+}

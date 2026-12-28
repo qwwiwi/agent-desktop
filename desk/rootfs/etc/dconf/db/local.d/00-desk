@@ -1,0 +1,18 @@
+# Image defaults. What the client changes is kept in his own database and wins.
+[net/launchpad/plank/docks/dock1]
+theme='Desk'
+position='bottom'
+alignment='center'
+icon-size=48
+hide-mode='none'
+zoom-enabled=true
+zoom-percent=125
+show-dock-item=false
+auto-pinning=false
+dock-items=['files.dockitem', 'browser.dockitem', 'claude.dockitem', 'settings.dockitem']
+
+[org/gnome/desktop/interface]
+color-scheme='prefer-light'
+
+[org/gnome/desktop/wm/preferences]
+button-layout='close,minimize,maximize:'

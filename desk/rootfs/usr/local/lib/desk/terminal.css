@@ -1,0 +1,8 @@
+/*
+ * Air around the text of the terminal, as in the Terminal of macOS. The home folder reads this file
+ * through ~/.config/gtk-3.0/gtk.css. A theme cannot do it: the terminal widget brings a style of its
+ * own, a padding of 1 px, that outranks every theme.
+ */
+vte-terminal {
+  padding: 12px 14px;
+}

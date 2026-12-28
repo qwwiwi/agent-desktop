@@ -1,0 +1,37 @@
+# Plank theme of the Desk desktop. Written for this project.
+# Paddings are in tenths of a percent of the icon size.
+[PlankTheme]
+TopRoundness=22
+BottomRoundness=22
+LineWidth=1
+OuterStrokeColor=20;;50;;80;;40
+# Light glass: the wallpaper is seen through. Plank has no blur.
+FillStartColor=255;;255;;255;;150
+FillEndColor=246;;250;;254;;125
+InnerStrokeColor=255;;255;;255;;190
+
+[PlankDockTheme]
+HorizPadding=1.5
+TopPadding=1.5
+BottomPadding=2
+ItemPadding=2.5
+# Plank draws the mark of a running program as a blurred spot; it has no plain one.
+IndicatorSize=0
+IconShadowSize=0
+UrgentBounceHeight=1.2
+LaunchBounceHeight=0.4
+FadeOpacity=1
+ClickTime=300
+UrgentBounceTime=600
+LaunchBounceTime=600
+ActiveTime=300
+SlideTime=150
+FadeTime=250
+HideTime=200
+GlowSize=0
+GlowTime=0
+GlowPulseTime=0
+UrgentHueShift=150
+ItemMoveTime=200
+CascadeHide=true
+BadgeColor=232;;56;;63;;255

@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Inside the session, once for each home folder: Files shows no program name in its window
+# title, no «config» in its side pane and no path with slashes above the folders. A value that is
+# already there is the client's choice.
+set -euo pipefail
+
+readonly STATE="${HOME}/.local/state/desk"
+# The names Thunar 4.20 uses; finish.sh stops the build if the program does not know one of them
+# or one of the properties below.
+readonly TITLE_STYLE=THUNAR_WINDOW_TITLE_STYLE_FOLDER_NAME_WITHOUT_THUNAR_SUFFIX
+readonly LOCATION_BAR=ThunarLocationButtons
+
+# set_unset PROPERTY ARGUMENTS...: write the value only if Files has none. Without a clear answer
+# nothing is written, the script ends without a mark and the next session asks again.
+set_unset() {
+  local property="$1"
+  shift
+  if desk-unset thunar "${property}"; then
+    xfconf-query -c thunar -p "${property}" -n "$@"
+  else
+    xfconf-query -c thunar -p "${property}" >/dev/null
+  fi
+}
+
+title_and_marks() {
+  set_unset /misc-window-title-style -t string -s "${TITLE_STYLE}"
+  # The entry of the home folder carries its technical name, which cannot be changed: the folder
+  # is the home of the desktop user. The button with the house still leads there.
+  set_unset /hidden-bookmarks -a -t string -s "file://${HOME}"
+}
+
+path_and_width() {
+  # A button for each folder. «No field» would hide the whole tool bar with the way back.
+  set_unset /last-location-bar -t string -s "${LOCATION_BAR}"
+  # Thunar's own 170 px cut «Файловая система».
+  set_unset /last-separator-position -t int -s 200
+}
+
+mkdir -p "${STATE}"
+# Each step has a mark of its own: a home folder of an earlier image gets only what is new.
+if [[ ! -e "${STATE}/files-set" ]]; then
+  title_and_marks
+  touch "${STATE}/files-set"
+fi
+if [[ ! -e "${STATE}/files-path-set" ]]; then
+  path_and_width
+  touch "${STATE}/files-path-set"
+fi

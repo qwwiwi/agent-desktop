@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+.env
+*.env
+!desk/versions.env
+.ruff_cache/
+check-out/

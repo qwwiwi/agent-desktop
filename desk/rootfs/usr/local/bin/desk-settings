@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Open Settings: larger text on a narrow screen, a window without an empty half on a computer.
+# The size of the text is set for this program and the pages it opens, not for the desktop:
+# Chrome, the Claude sign-in page and the terminal keep theirs.
+set -euo pipefail
+
+readonly STATE="${HOME}/.local/state/desk/layout.json"
+# The same numbers as SETTINGS_SIZE in desk_layout.py: three columns and all our pages.
+readonly WIDTH=640 HEIGHT=480
+
+# save_unset SIDE SIZE: only where there is no size for certain. One that cannot be read stays.
+save_unset() {
+  desk-unset xfce4-settings-manager "/last/window-$1" || return 0
+  xfconf-query -c xfce4-settings-manager -p "/last/window-$1" -n -t int -s "$2" || true
+}
+
+mode="$(sed -n 's/.*"mode": "\([a-z-]*\)".*/\1/p' "${STATE}" 2>/dev/null || true)"
+case "${mode:-desktop}" in
+  desktop)
+    # Any saved size stays, also an upright one that a phone may have left under an earlier image:
+    # nothing tells it from the choice of the client. desk_layout.py keeps that of a phone apart.
+    save_unset width "${WIDTH}"
+    save_unset height "${HEIGHT}"
+    ;;
+  # A phone shows its upright desktop smaller than life, so the text there grows more.
+  phone-portrait)
+    export GDK_DPI_SCALE=1.35
+    # Settings puts as many columns as fit, and three just fit into 592 px. A theme with wider
+    # margins leaves room for two. Another theme is the client's choice and stays.
+    screen="$(xprop -root _NET_DESKTOP_GEOMETRY 2>/dev/null | sed 's/.*= //; s/,.*//' || true)"
+    theme="$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null || true)"
+    if [[ "${screen}" =~ ^[0-9]+$ && "${theme}" == Desk-Light ]] && ((screen >= 500)); then
+      export GTK_THEME=Desk-Light-Settings
+    fi
+    ;;
+  *) export GDK_DPI_SCALE=1.2 ;;
+esac
+
+exec /usr/bin/xfce4-settings-manager "$@"

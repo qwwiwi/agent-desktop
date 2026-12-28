@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Runs inside the Claude Code window: the unmodified program, then a plain shell.
+set -uo pipefail
+
+work="${HOME}/Рабочая папка"
+mkdir -p "${work}"
+cd "${work}" || exit 1
+export PATH="${HOME}/.local/bin:${PATH}"
+
+if [[ -x "${HOME}/.local/bin/claude" ]]; then
+  "${HOME}/.local/bin/claude"
+  printf '\nClaude Code закрыт. Чтобы открыть его снова, наберите: claude\n\n'
+else
+  printf 'Claude Code не найден на этой машине.\n\n'
+fi
+exec bash -i

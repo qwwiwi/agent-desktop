@@ -1,0 +1,44 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# Runs as root on every container start, before the desktop: its language and time zone as the client
+# has chosen them. The choices lie in the home folder, so they outlive a new image.
+# Root opens nothing there: the client may have put a link or a pipe in the place of a file, so the
+# desktop user reads it and does not wait. Only values of a closed list go further, and a failure
+# must not stop the desktop.
+set -uo pipefail
+
+readonly CHOICES=/config/.config/desk
+readonly SERVICES=/run/s6/container_environment # the desktop and its programs start with these
+readonly NOTE=/run/desk-language
+readonly ZONES=/usr/share/zoneinfo
+readonly ETC=/etc
+
+chosen() {
+  s6-setuidgid abc timeout 2 head -c 64 "${CHOICES}/$1" 2>/dev/null | head -n 1 | tr -cd 'A-Za-z0-9+_/-'
+}
+give() { printf '%s' "$2" >"${SERVICES}/$1"; }
+
+language="$(chosen language)"
+case "${language}" in
+  ru) locale=ru_RU ;;
+  *) language=en locale=en_US ;;
+esac
+give LANG "${locale}.UTF-8"
+give LC_ALL "${locale}.UTF-8"
+give LANGUAGE "${locale}:${language}"
+# Record the active language for diagnostics.
+echo "${language}" >"${NOTE}"
+chmod 0644 "${NOTE}"
+
+# Without a choice the zone of the container stays.
+zone="$(chosen timezone)"
+if [[ "${zone}" =~ ^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+){0,2}$ &&
+  "$(head -c 4 "${ZONES}/${zone}" 2>/dev/null | tr -d '\0')" == TZif ]]; then
+  give TZ "${zone}"
+  ln -sfn "${ZONES}/${zone}" "${ETC}/localtime"
+  echo "${zone}" >"${ETC}/timezone"
+else
+  zone="of the container"
+fi
+echo "[desk-choices] language ${language}, time zone ${zone}"
+exit 0

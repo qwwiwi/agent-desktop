@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Replaces the wrapper of the base image, which always starts Chromium.
+set -euo pipefail
+
+if [[ "${1:-}" == --launch && "${2:-}" == WebBrowser ]]; then
+  shift 2
+  exec /usr/local/bin/desk-browser "$@"
+fi
+exec /usr/bin/exo-open-real "$@"

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Рабочий стол</title>
+<style>
+* { box-sizing:border-box }
+:root { --bg:#f4f6f8; --fg:#172333; --line:#ccd3dc; --panel:white; --action:#1957b7; --on:white }
+@media(prefers-color-scheme:dark) {
+  :root { --bg:#10151d; --fg:#e9eef6; --line:#414c5b; --panel:#1b2431; --action:#a5c9ff; --on:#102548 }
+}
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 system-ui,sans-serif;
+       height:100vh; height:100dvh; display:flex; flex-direction:column;
+       padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+main { margin:auto; padding:24px; width:min(100%,400px) }
+h1 { margin:0; font-size:26px; letter-spacing:-.6px }
+p { min-height:3em; margin:10px 0 24px }
+button,textarea { font:inherit; border:1px solid var(--line); background:var(--panel); color:inherit;
+                  border-radius:10px; min-height:44px; min-width:44px; padding:8px; cursor:pointer }
+button:focus-visible,textarea:focus-visible { outline:3px solid var(--action); outline-offset:2px }
+button:active { opacity:.75 }
+.primary { background:var(--action); color:var(--on); border:0; font-weight:600 }
+main button { width:100% }
+section { flex:1; min-height:0; overflow:hidden; position:relative }
+iframe { border:0; transform-origin:top left; position:absolute; inset:0 }
+nav,form { display:flex; gap:6px; padding:8px; flex-wrap:wrap; justify-content:center }
+nav { border-top:1px solid var(--line); font-size:14px }
+nav button { flex:1 1 auto; max-width:190px }
+textarea { resize:none; width:100%; cursor:text }
+form { width:min(100%,620px); margin:auto; max-height:45dvh; overflow:auto }
+[hidden] { display:none }
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<main>
+  <h1>Рабочий стол</h1>
+  <p role="status">Для входа откройте эту страницу кнопкой в чате с вашим ботом.</p>
+  <button class="primary" id="connect">Подключиться</button>
+</main>
+<section hidden></section>
+<form hidden>
+  <textarea rows="2" required maxlength="16000" aria-label="Текст для вставки" placeholder="Текст для рабочего стола"></textarea>
+  <button class="primary">В буфер стола</button>
+  <button type="button" id="cancel">Отмена</button>
+</form>
+<nav hidden aria-label="Управление">
+  <button id="full">На весь экран</button>
+  <button id="keys">Клавиатура</button>
+  <button id="paste">Вставить</button>
+</nav>
+<script>
+const $ = selector => document.querySelector(selector);
+const tg = window.Telegram?.WebApp;
+const screenBox = $('section'), frame = document.createElement('iframe');
+frame.title = 'Удалённый рабочий стол';
+frame.allow = 'autoplay; fullscreen';
+tg?.ready();
+tg?.expand();
+if (tg?.initData) $('p').textContent = 'Подключитесь к своему серверу через Telegram.';
+new ResizeObserver(() => {
+  const scale = Math.min(1, screenBox.clientWidth / 592);
+  if (!scale) return;
+  frame.style.width = screenBox.clientWidth / scale + 'px';
+  frame.style.height = screenBox.clientHeight / scale + 'px';
+  frame.style.transform = 'scale(' + scale + ')';
+}).observe(screenBox);
+
+function finish(message) {
+  frame.remove();
+  for (const tag of ['nav','section','form']) $(tag).hidden = true;
+  $('textarea').value = '';
+  $('main').hidden = false;
+  $('p').textContent = message;
+}
+$('#connect').onclick = async function () {
+  if (!tg?.initData) return finish('Откройте стол из личного чата с ботом.');
+  this.disabled = true;
+  try {
+    const response = await fetch('/auth', {method:'POST', body:tg.initData});
+    if (!response.ok) return finish('Вход недоступен. Откройте стол заново из аккаунта владельца.');
+    const check = await fetch('/', {method:'HEAD'});
+    if (!check.ok) return finish('Стол недоступен. Проверьте cookies и состояние сервера.');
+    $('main').hidden = true;
+    screenBox.hidden = $('nav').hidden = false;
+    frame.src = '/';
+    screenBox.append(frame);
+    setTimeout(() => finish('Сеанс завершён. Откройте стол заново из чата.'), 3600000);
+  } catch {
+    finish('Нет связи с сервером. Проверьте подключение.');
+  } finally { this.disabled = false }
+};
+$('#full').onclick = async () => {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if (tg?.isVersionAtLeast('8.0')) return tg.isFullscreen ? tg.exitFullscreen() : tg.requestFullscreen();
+  try { await document.documentElement.requestFullscreen() } catch { tg?.expand() }
+};
+$('#keys').onclick = () => {
+  frame.contentWindow.focus();
+  frame.contentDocument?.getElementById('keyboard-input-assist')?.focus({preventScroll:true});
+  frame.contentWindow.postMessage({type:'showVirtualKeyboard'}, location.origin);
+};
+$('#paste').onclick = () => {
+  $('form').hidden = false;
+  $('textarea').focus();
+};
+$('#cancel').onclick = () => { $('form').reset(); $('form').hidden = true };
+$('form').onsubmit = event => {
+  event.preventDefault();
+  frame.contentWindow.postMessage({type:'clipboardUpdateFromUI', text:$('textarea').value}, location.origin);
+  $('#cancel').click();
+  frame.contentWindow.focus();
+};
+</script>
+</html>

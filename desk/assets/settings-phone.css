@@ -1,0 +1,7 @@
+/* The theme of the Settings window on an upright phone; no other program uses it. */
+@import url("../../Desk-Light/gtk-3.0/gtk.css");
+
+/* 36 px less for the pages: two columns instead of three narrow ones on 592 px. */
+viewport {
+  padding: 0 18px;
+}

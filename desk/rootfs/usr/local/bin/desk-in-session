@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Run a command inside the live desktop session, e.g. from `docker exec -u abc`.
+set -euo pipefail
+
+pid="$(pgrep -u "$(id -u)" -x xfce4-session | head -n 1 || true)"
+if [[ -z "${pid}" ]]; then
+  echo "desk-in-session: the desktop is not running" >&2
+  exit 1
+fi
+while IFS= read -r -d '' pair; do
+  case "${pair}" in
+    DBUS_SESSION_BUS_ADDRESS=* | DISPLAY=* | XAUTHORITY=* | XDG_*=* | HOME=* | LANG=* | LANGUAGE=* | LC_ALL=* | TZ=* | GTK_MODULES=* | UBUNTU_MENUPROXY=*)
+      export "${pair?}"
+      ;;
+  esac
+done <"/proc/${pid}/environ"
+exec "$@"

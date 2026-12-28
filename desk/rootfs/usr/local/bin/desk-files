@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Open Files. Without a folder to show (the dock, the menu) it starts in the work folder.
+set -euo pipefail
+
+if (($# == 0)); then
+  work="${HOME}/Рабочая папка"
+  if [[ -d "${work}" ]]; then set -- "${work}"; else set -- "${HOME}"; fi
+fi
+exec thunar "$@"

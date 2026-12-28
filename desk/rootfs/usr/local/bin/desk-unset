@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# desk-unset CHANNEL PROPERTY: succeeds only if the settings service itself says that XFCE has no
+# such value. xfconf-query ends with the same error for a value that is not there and for a service
+# that does not answer, and what could not be read must never be taken for «not set». So a failed
+# call counts for nothing, whatever it has printed, and there is no second way to ask.
+set -euo pipefail
+
+answer="$(gdbus call --session --timeout 5 --dest org.xfce.Xfconf --object-path /org/xfce/Xfconf \
+  --method org.xfce.Xfconf.PropertyExists "$1" "$2" 2>/dev/null)" || exit 2
+[[ "${answer}" == "(false,)" ]]

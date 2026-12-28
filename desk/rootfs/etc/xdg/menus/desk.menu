@@ -1,0 +1,33 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+  "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<Menu>
+  <Name>Desk</Name>
+  <DefaultAppDirs/>
+  <DefaultDirectoryDirs/>
+  <Include>
+    <Filename>desk-claude.desktop</Filename>
+    <Filename>google-chrome.desktop</Filename>
+    <Filename>thunar.desktop</Filename>
+    <Filename>org.xfce.mousepad.desktop</Filename>
+    <Filename>xfce4-terminal.desktop</Filename>
+    <Filename>xfce-settings-manager.desktop</Filename>
+  </Include>
+  <Layout>
+    <Filename>desk-claude.desktop</Filename>
+    <Filename>google-chrome.desktop</Filename>
+    <Separator/>
+    <Filename>thunar.desktop</Filename>
+    <Filename>org.xfce.mousepad.desktop</Filename>
+    <Filename>xfce4-terminal.desktop</Filename>
+    <Separator/>
+    <Menuname>All</Menuname>
+    <Filename>xfce-settings-manager.desktop</Filename>
+  </Layout>
+  <Menu>
+    <Name>All</Name>
+    <Directory>desk-all.directory</Directory>
+    <Include>
+      <All/>
+    </Include>
+  </Menu>
+</Menu>

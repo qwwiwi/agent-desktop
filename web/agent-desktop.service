@@ -1,0 +1,20 @@
+[Unit]
+Description=Agent Desktop Telegram gateway
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+EnvironmentFile=/etc/agent-desktop/config.env
+ExecStart=/opt/agent-desktop/venv/bin/python -IB /opt/agent-desktop/app.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+LimitCORE=0
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

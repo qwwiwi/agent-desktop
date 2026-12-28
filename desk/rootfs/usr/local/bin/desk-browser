@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# The default browser: Google Chrome, or Chromium from the base image if Chrome is missing.
+set -euo pipefail
+
+# A link opened from Settings must not bring the larger text of Settings into the browser.
+unset GDK_DPI_SCALE GTK_THEME
+
+readonly CHROME=/opt/google/chrome/google-chrome
+readonly CHROMIUM=/usr/bin/chromium-browser
+readonly STATUS=/run/desk-chrome.status
+
+chrome_status() { cat "${STATUS}" 2>/dev/null || echo installing; }
+# A browser writes this file on its first start.
+used() { [[ -e "${HOME}/.config/$1/Local State" ]]; }
+
+# Whoever began in Chromium because Chrome was not there stays in it: the profiles are
+# separate, and a later switch would look like losing every sign-in.
+keep_chromium=0
+if used chromium && ! used google-chrome; then keep_chromium=1; fi
+
+# Wait for Chrome on the first start, so that the client does not begin in Chromium.
+if ((!keep_chromium)) && [[ "$(chrome_status)" == installing ]]; then
+  notify-send -i google-chrome "Google Chrome" "Устанавливается, это около минуты. Окно откроется само." || true
+  for ((i = 0; i < 180; i++)); do
+    [[ "$(chrome_status)" == installing ]] || break
+    sleep 1
+  done
+fi
+
+# "ready" and not only the file: a half-installed Chrome has the file too.
+if ((!keep_chromium)) && [[ -x "${CHROME}" && "$(chrome_status)" == ready ]]; then
+  browser="${CHROME}" profile="${HOME}/.config/google-chrome" process=chrome
+else
+  browser="${CHROMIUM}" profile="${HOME}/.config/chromium" process=chromium
+fi
+
+# A lock left by a killed or recreated container would stop the browser.
+pgrep -u "$(id -u)" "${process}" >/dev/null || rm -f "${profile}"/Singleton*
+
+args=(--no-first-run --no-default-browser-check --password-store=basic --class=Google-chrome)
+# Same rule as in the base image: under the Docker seccomp filter Chrome cannot create its
+# own sandbox and does not start without this flag.
+if ! grep -q 'Seccomp:.0' /proc/1/status; then
+  args+=(--no-sandbox --test-type)
+fi
+
+exec "${browser}" "${args[@]}" "$@"

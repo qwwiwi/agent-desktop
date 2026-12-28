@@ -1,0 +1,11 @@
+[Desktop Entry]
+# The top bar names the program in front. With no window that is the desktop itself, and
+# without this file it is called «xfdesktop».
+Type=Application
+Name=Desktop
+Name[ru]=Рабочий стол
+Icon=user-desktop
+Exec=xfdesktop
+StartupWMClass=Xfdesktop
+NoDisplay=true
+Terminal=false

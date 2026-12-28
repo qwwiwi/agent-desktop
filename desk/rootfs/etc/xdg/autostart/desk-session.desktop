@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Desk desktop
+Name[ru]=Рабочий стол
+Comment=Dock, screen layout and the Claude Code window
+Exec=/usr/local/bin/desk-session
+Terminal=false
+NoDisplay=true

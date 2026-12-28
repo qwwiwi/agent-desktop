@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Claude Code
+Comment=Agent in the terminal
+Comment[ru]=Агент в окне терминала
+Exec=/usr/local/bin/desk-claude
+Icon=desk-agent
+Terminal=false
+StartupNotify=false
+StartupWMClass=Desk-claude
+Categories=Development;

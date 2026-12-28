@@ -1,0 +1,9 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# Google Chrome is not part of the image: it is downloaded from Google on the client's
+# machine at the first start. The result lives in the container, so a recreated container
+# downloads it again; a restarted one does not.
+set -uo pipefail
+
+/usr/local/lib/desk/install-chrome.sh || echo "[desk-chrome] not installed, Chromium stays in use"
+exec sleep infinity
